@@ -1,5 +1,6 @@
 #include "register_types.hpp"
 
+#include "movie_writer_avbridge.hpp"
 #include "video_stream_avbridge.hpp"
 #include "video_stream_playback_avbridge.hpp"
 
@@ -9,6 +10,9 @@
 
 using namespace godot;
 
+// MovieWriter keeps a raw pointer to it for the engine's lifetime.
+static MovieWriterAVBridge *movie_writer = nullptr;
+
 void initialize_avbridge_module(ModuleInitializationLevel p_level) {
     if (p_level != MODULE_INITIALIZATION_LEVEL_SCENE) {
         return;
@@ -16,11 +20,22 @@ void initialize_avbridge_module(ModuleInitializationLevel p_level) {
 
     ClassDB::register_class<VideoStreamAVBridge>();
     ClassDB::register_class<VideoStreamPlaybackAVBridge>();
+    ClassDB::register_class<MovieWriterAVBridge>();
+
+    MovieWriterAVBridge::register_project_settings();
+    movie_writer = memnew(MovieWriterAVBridge);
+    MovieWriter::add_writer(movie_writer);
 }
 
 void uninitialize_avbridge_module(ModuleInitializationLevel p_level) {
     if (p_level != MODULE_INITIALIZATION_LEVEL_SCENE) {
         return;
+    }
+
+    // The engine has ended the recording before unloading extensions.
+    if (movie_writer) {
+        memdelete(movie_writer);
+        movie_writer = nullptr;
     }
 }
 
