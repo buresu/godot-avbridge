@@ -148,3 +148,6 @@ $RECYCLE.BIN/
 # End of https://www.toptal.com/developers/gitignore/api/godot,windows,macos,linux,c++,cmake
 
 build/*
+
+# Movie recorded by the demo
+demo/recording.mp4

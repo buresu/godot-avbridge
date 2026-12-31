@@ -1,9 +1,9 @@
 [gd_scene load_steps=2 format=3 uid="uid://cavbridgedemo01"]
 
-[ext_resource type="Script" path="res://main.gd" id="1_main"]
+[ext_resource type="Script" path="res://playback/playback.gd" id="1_playback"]
 
-[node name="Main" type="Node"]
-script = ExtResource("1_main")
+[node name="Playback" type="Node"]
+script = ExtResource("1_playback")
 
 [node name="VideoStreamPlayer" type="VideoStreamPlayer" parent="."]
 anchors_preset = 15

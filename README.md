@@ -35,7 +35,7 @@ output path in
 command line:
 
 ```
-godot --path demo --write-movie movie.mp4
+godot --path demo recording/recording.tscn --write-movie recording.mp4
 ```
 
 The container follows the file extension:
@@ -57,6 +57,17 @@ Settings under `editor/movie_writer/avbridge/` (enable *Advanced Settings*):
 
 Audio is always recorded in stereo, at `editor/movie_writer/mix_rate`. An odd
 movie width or height is cropped by one pixel, as the codecs need even sizes.
+
+## Demo
+
+The `demo` project has one folder per feature. Build and install the addon
+first (see below), then open the project in Godot.
+
+- `playback/playback.tscn` (the main scene) opens a video file and plays it,
+  with pause and seek.
+- `recording/recording.tscn` is a five-second animation with sound. Open it,
+  enable Movie Maker mode and choose **Run Current Scene**: it records itself to
+  `demo/recording.mp4` and quits. The playback demo can open the result.
 
 ## Build
 

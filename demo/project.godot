@@ -6,7 +6,7 @@ config_version=5
 
 config/name="godot-avbridge demo"
 config/features=PackedStringArray("4.6")
-run/main_scene="res://main.tscn"
+run/main_scene="res://playback/playback.tscn"
 
 [display]
 
