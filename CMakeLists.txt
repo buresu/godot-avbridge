@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(godot-avbridge VERSION 0.1.0)
+project(godot-avbridge VERSION 1.0.0)
 
 if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE "Debug" CACHE STRING "Build type" FORCE)
