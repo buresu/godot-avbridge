@@ -23,9 +23,13 @@ layout(set = 0, binding = 0, r8) uniform readonly image2D y_plane;
 layout(set = 0, binding = 1, rg8) uniform readonly image2D uv_plane;
 layout(set = 0, binding = 2, rgba8) uniform writeonly image2D rgba_output;
 
+// Padded to 16 bytes to match the C++ side: Godot rejects any other size than
+// the declared one, and some versions round that up to a multiple of 16.
 layout(push_constant, std430) uniform Params {
     int color_matrix;
     int full_range;
+    int reserved0;
+    int reserved1;
 } params;
 
 void main() {
