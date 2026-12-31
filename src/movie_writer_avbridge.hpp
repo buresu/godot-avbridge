@@ -34,7 +34,7 @@ public:
                        const void *p_audio_frame_block) override;
     void  _write_end() override;
 
-    // Virtual in Godot 4.7+ only, so not in the 4.3 API: bound by hand, without
+    // Virtual in Godot 4.7+ only, so not in the 4.5 API: bound by hand, without
     // `override` (see _bind_methods).
     PackedStringArray _get_supported_extensions() const;
 

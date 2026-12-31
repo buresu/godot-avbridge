@@ -46,16 +46,10 @@ int get_int_setting(const char *p_name) {
     return (int)(int64_t)ProjectSettings::get_singleton()->get_setting_with_override(p_name);
 }
 
-// video_quality replaced mjpeg_quality during the 4.x series.
 double get_video_quality() {
-    ProjectSettings *settings = ProjectSettings::get_singleton();
-    for (const char *name : { "editor/movie_writer/video_quality",
-                              "editor/movie_writer/mjpeg_quality" }) {
-        if (settings->has_setting(name)) {
-            return CLAMP((double)settings->get_setting_with_override(name), 0.0, 1.0);
-        }
-    }
-    return 0.75;
+    const double quality = ProjectSettings::get_singleton()->get_setting_with_override(
+            "editor/movie_writer/video_quality");
+    return CLAMP(quality, 0.0, 1.0);
 }
 
 // Bits per pixel doubles every quarter of the quality range: 0.02 at 0.0, 0.16
@@ -115,7 +109,7 @@ MovieWriterAVBridge::~MovieWriterAVBridge() {
 }
 
 void MovieWriterAVBridge::_bind_methods() {
-    // Godot 4.7+ requires this method, but the 4.3 API this addon is built
+    // Godot 4.7+ requires this method, but the 4.5 API this addon is built
     // against (GODOTCPP_DEFAULT_API_VERSION) does not know it. The hash is the one from the 4.7 extension API.
     BIND_VIRTUAL_METHOD(MovieWriterAVBridge, _get_supported_extensions, 1139954409);
 }

@@ -6,6 +6,8 @@ Godot video/audio playback and movie recording addon via GDExtension, powered by
 libavbridge wraps the platform-native media stack (Media Foundation on Windows,
 AVFoundation on macOS, GStreamer on Linux), so this addon plays common formats (H.264/HEVC/VP9 video, AAC/Opus audio in mp4/mov/webm/mkv) without bundling codec libraries.
 
+Requires Godot 4.5 or later.
+
 ## Usage
 
 ```gdscript
@@ -28,9 +30,7 @@ Decoded audio is fed to the `VideoStreamPlayer` automatically.
 
 The addon registers a `MovieWriter`, so Godot's
 [Movie Maker mode](https://docs.godotengine.org/en/stable/tutorials/animation/creating_movies.html)
-can record straight to a compressed video file. This needs Godot 4.5 or later;
-older versions look for movie writers before they load extensions. Set the
-output path in
+can record straight to a compressed video file. Set the output path in
 **Project Settings > Editor > Movie Writer > Movie File**, or pass it on the
 command line:
 

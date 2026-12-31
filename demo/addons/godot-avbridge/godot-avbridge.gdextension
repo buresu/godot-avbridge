@@ -1,6 +1,6 @@
 [configuration]
 entry_symbol = "godot_avbridge_init"
-compatibility_minimum = "4.3"
+compatibility_minimum = "4.5"
 reloadable = false
 
 [libraries]
