@@ -1,0 +1,140 @@
+name: Build and Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build:
+    name: Build (${{ matrix.os }}, ${{ matrix.arch }}, ${{ matrix.config }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      matrix:
+        include:
+          - os: windows
+            arch: x86_64
+            config: Debug
+            runner: windows-latest
+            cmake_args: -A x64
+            ext: dll
+          - os: windows
+            arch: x86_64
+            config: Release
+            runner: windows-latest
+            cmake_args: -A x64
+            ext: dll
+          - os: windows
+            arch: arm64
+            config: Debug
+            runner: windows-latest
+            cmake_args: -A ARM64
+            ext: dll
+          - os: windows
+            arch: arm64
+            config: Release
+            runner: windows-latest
+            cmake_args: -A ARM64
+            ext: dll
+          - os: macos
+            arch: arm64
+            config: Debug
+            runner: macos-latest
+            cmake_args: ''
+            ext: dylib
+          - os: macos
+            arch: arm64
+            config: Release
+            runner: macos-latest
+            cmake_args: ''
+            ext: dylib
+          - os: linux
+            arch: x86_64
+            config: Debug
+            runner: ubuntu-latest
+            cmake_args: ''
+            ext: so
+          - os: linux
+            arch: x86_64
+            config: Release
+            runner: ubuntu-latest
+            cmake_args: ''
+            ext: so
+          - os: linux
+            arch: arm64
+            config: Debug
+            runner: ubuntu-24.04-arm
+            cmake_args: ''
+            ext: so
+          - os: linux
+            arch: arm64
+            config: Release
+            runner: ubuntu-24.04-arm
+            cmake_args: ''
+            ext: so
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          submodules: recursive
+
+      - name: Install GStreamer development files
+        if: matrix.os == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev
+
+      - name: Configure CMake
+        run: cmake -B build ${{ matrix.cmake_args }} -DCMAKE_BUILD_TYPE=${{ matrix.config }}
+
+      - name: Build
+        run: cmake --build build --config ${{ matrix.config }}
+
+      - name: Install
+        run: cmake --install build --config ${{ matrix.config }}
+
+      - name: Get library filename
+        id: lib-name
+        shell: bash
+        run: |
+          config_lower=$(echo "${{ matrix.config }}" | tr '[:upper:]' '[:lower:]')
+          echo "name=libgodot-avbridge.${{ matrix.os }}.${config_lower}.${{ matrix.arch }}.${{ matrix.ext }}" >> $GITHUB_OUTPUT
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: lib-${{ matrix.os }}-${{ matrix.arch }}-${{ matrix.config }}
+          path: demo/addons/godot-avbridge/bin/${{ steps.lib-name.outputs.name }}
+
+  release:
+    name: Create Release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Download all artifacts
+        uses: actions/download-artifact@v8
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Prepare release package
+        run: |
+          mkdir -p release/addons/godot-avbridge/bin
+          cp artifacts/* release/addons/godot-avbridge/bin/
+          cp demo/addons/godot-avbridge/godot-avbridge.gdextension release/addons/godot-avbridge/
+          cp demo/addons/godot-avbridge/godot-avbridge.gdextension.uid release/addons/godot-avbridge/
+          cd release
+          zip -r ../godot-avbridge-${{ github.ref_name }}.zip .
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: godot-avbridge-${{ github.ref_name }}.zip
+          generate_release_notes: true
